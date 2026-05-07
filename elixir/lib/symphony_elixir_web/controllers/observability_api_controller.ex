@@ -8,6 +8,11 @@ defmodule SymphonyElixirWeb.ObservabilityApiController do
   alias Plug.Conn
   alias SymphonyElixirWeb.{Endpoint, Presenter}
 
+  @spec hello(Conn.t(), map()) :: Conn.t()
+  def hello(conn, _params) do
+    json(conn, %{message: "Hello, World!"})
+  end
+
   @spec state(Conn.t(), map()) :: Conn.t()
   def state(conn, _params) do
     json(conn, Presenter.state_payload(orchestrator(), snapshot_timeout_ms()))

@@ -83,6 +83,20 @@ defmodule SymphonyElixir.HttpServer do
   defp normalize_host(host), do: to_string(host)
 
   defp secret_key_base do
-    Base.encode64(:crypto.strong_rand_bytes(@secret_key_bytes), padding: false)
+    case System.get_env("SECRET_KEY_BASE") do
+      key when is_binary(key) and byte_size(key) >= 64 ->
+        key
+
+      _ ->
+        case :persistent_term.get({__MODULE__, :secret_key_base}, nil) do
+          nil ->
+            key = Base.encode64(:crypto.strong_rand_bytes(@secret_key_bytes), padding: false)
+            :persistent_term.put({__MODULE__, :secret_key_base}, key)
+            key
+
+          key ->
+            key
+        end
+    end
   end
 end
